@@ -5,98 +5,148 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DARK PHANTOM</title>
+
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;
- min-height:100vh;
- background:#080610;
- color:white;
- font-family:Arial,sans-serif;
- display:flex;
- justify-content:center;
- align-items:center;
- text-align:center;
- padding:20px;
+* {
+  box-sizing: border-box;
 }
-main{width:100%;max-width:600px}
-h1{
- color:#bd72ff;
- font-size:42px;
- text-shadow:0 0 20px #9b36ff;
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle, #291044, #080610 75%);
+  color: white;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
 }
-button{
- width:100%;
- padding:17px;
- margin:10px 0;
- background:#190d2b;
- color:white;
- border:1px solid #a34cff;
- border-radius:12px;
- font-weight:bold;
- font-size:16px;
+
+main {
+  width: 100%;
+  max-width: 520px;
 }
-button:hover{background:#6520a5}
-#status{color:#d2a5ff}
+
+h1 {
+  color: #d49aff;
+  font-size: 43px;
+  letter-spacing: 3px;
+  text-shadow: 0 0 12px #a333ff, 0 0 28px #8b20ff;
+}
+
+.subtitle {
+  color: #c9a5e8;
+  letter-spacing: 4px;
+  margin-bottom: 35px;
+}
+
+button {
+  display: block;
+  width: 100%;
+  padding: 18px;
+  margin: 13px 0;
+  background: #190d2b;
+  color: white;
+  border: 1px solid #bd65ff;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  cursor: pointer;
+  box-shadow: 0 0 12px #7022a5;
+}
+
+button:hover {
+  background: #6520a5;
+}
+
+#status {
+  color: #d8adff;
+  margin-top: 25px;
+}
 </style>
 </head>
+
 <body>
 <main>
-<h1>DARK PHANTOM</h1>
-<p>DESKTOP FILE CENTER</p>
 
-<input id="fileInput" type="file"
-accept=".html,.htm" hidden>
+<h1>DARK PHANTOM</h1>
+<p class="subtitle">DESKTOP FILE CENTER</p>
+
+<input id="fileInput"
+type="file"
+accept=".html,.htm"
+hidden>
 
 <button id="openFile">OPEN FILE</button>
 <button id="newTab">NEW TAB</button>
 <button id="recent">RECENT</button>
 <button id="fullscreen">FULLSCREEN</button>
 
-<p id="status">READY</p>
+<p id="status">SYSTEM READY</p>
+
 </main>
 
 <script>
-const fileInput=document.getElementById("fileInput");
-const statusText=document.getElementById("status");
-let selectedFile=null;
-let recentFiles=[];
+const fileInput = document.getElementById("fileInput");
+const statusText = document.getElementById("status");
 
-document.getElementById("openFile").onclick=()=>{
- fileInput.click();
+let selectedFile = null;
+let recentFiles = [];
+let currentURL = null;
+
+document.getElementById("openFile").onclick = () => {
+  fileInput.click();
 };
 
-fileInput.onchange=()=>{
- selectedFile=fileInput.files[0];
- if(!selectedFile)return;
- recentFiles.unshift(selectedFile.name);
- recentFiles=recentFiles.slice(0,10);
- statusText.textContent="SELECTED: "+selectedFile.name;
+fileInput.onchange = () => {
+  selectedFile = fileInput.files[0];
+
+  if (!selectedFile) return;
+
+  recentFiles.unshift(selectedFile.name);
+  recentFiles = recentFiles.slice(0, 10);
+
+  statusText.textContent = "SELECTED: " + selectedFile.name;
 };
 
-document.getElementById("newTab").onclick=()=>{
- if(!selectedFile){
-  statusText.textContent="SELECT A FILE FIRST";
-  return;
- }
- const url=URL.createObjectURL(selectedFile);
- window.open(url,"_blank");
- statusText.textContent="OPENED IN NEW TAB";
+document.getElementById("newTab").onclick = () => {
+  if (!selectedFile) {
+    statusText.textContent = "SELECT A FILE FIRST";
+    return;
+  }
+
+  if (currentURL) {
+    URL.revokeObjectURL(currentURL);
+  }
+
+  currentURL = URL.createObjectURL(selectedFile);
+
+  const newWindow = window.open(currentURL, "_blank");
+
+  if (newWindow) {
+    statusText.textContent = "FILE OPENED";
+  } else {
+    statusText.textContent = "ALLOW POPUPS TO OPEN FILE";
+  }
 };
 
-document.getElementById("recent").onclick=()=>{
- statusText.textContent=recentFiles.length
- ? "RECENT: "+recentFiles.join(", ")
- : "NO RECENT FILES";
+document.getElementById("recent").onclick = () => {
+  statusText.textContent = recentFiles.length
+    ? "RECENT: " + recentFiles.join(", ")
+    : "NO RECENT FILES";
 };
 
-document.getElementById("fullscreen").onclick=()=>{
- if(!document.fullscreenElement){
-  document.documentElement.requestFullscreen();
- }else{
-  document.exitFullscreen();
- }
+document.getElementById("fullscreen").onclick = () => {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen();
+  } else {
+    document.exitFullscreen();
+  }
 };
 </script>
+
 </body>
 </html>
